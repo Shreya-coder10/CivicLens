@@ -79,7 +79,7 @@ export default function LeafletMapInner({
         className="h-full w-full rounded-xl z-0"
       >
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          attribution='&copy; <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> &amp; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
 
@@ -112,6 +112,17 @@ export default function LeafletMapInner({
                 <p className="text-[11px] text-slate-600 line-clamp-1">
                   📍 {c.address}
                 </p>
+                <div className="flex items-center justify-between text-[10px] text-slate-500 font-mono bg-slate-50 px-1.5 py-0.5 rounded border border-slate-100">
+                  <span>{c.latitude.toFixed(5)}, {c.longitude.toFixed(5)}</span>
+                  <a
+                    href={`https://www.openstreetmap.org/?mlat=${c.latitude}&mlon=${c.longitude}#map=17/${c.latitude}/${c.longitude}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-teal-600 hover:underline font-sans font-medium"
+                  >
+                    Map ↗
+                  </a>
+                </div>
                 <div className="pt-1 border-t border-slate-100 flex items-center justify-between">
                   <span className="text-[10px] text-teal-700 font-medium">
                     {formatCategoryName(c.category)}

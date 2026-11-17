@@ -32,6 +32,7 @@ export function ComplaintForm() {
     register,
     handleSubmit,
     setValue,
+    getValues,
     watch,
     formState: { errors },
   } = useForm<ComplaintFormInput>({
@@ -257,6 +258,11 @@ export function ComplaintForm() {
               onChange={(c) => {
                 setValue("latitude", c.lat);
                 setValue("longitude", c.lng);
+              }}
+              onAddressSelect={(addr) => {
+                if (!getValues("address")) {
+                  setValue("address", addr, { shouldValidate: true });
+                }
               }}
             />
           </div>

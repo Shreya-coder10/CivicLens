@@ -1,4 +1,4 @@
-import { getDb } from "../db";
+import { getDb, ensureDbInitialized } from "../db";
 import { IssueCategory, IssueSeverity, CommunityStats } from "@/types";
 
 export class AnalyticsService {
@@ -36,6 +36,7 @@ export class AnalyticsService {
     }
 
     try {
+      await ensureDbInitialized();
       const [
         totalRes,
         underReviewRes,

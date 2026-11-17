@@ -49,6 +49,9 @@ export const authOptions: NextAuthOptions = {
 
         if (sql) {
           try {
+            const { ensureDbInitialized } = await import("./db");
+            await ensureDbInitialized();
+
             const rows: any = await sql`
               SELECT id, name, email, password_hash, role 
               FROM users 

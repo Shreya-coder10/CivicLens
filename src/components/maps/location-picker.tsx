@@ -6,6 +6,7 @@ import { Loader2 } from "lucide-react";
 interface LocationPickerProps {
   value?: { lat: number; lng: number } | null;
   onChange: (coords: { lat: number; lng: number }) => void;
+  onAddressSelect?: (address: string) => void;
   defaultCenter?: [number, number];
 }
 

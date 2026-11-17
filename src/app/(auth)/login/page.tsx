@@ -39,8 +39,30 @@ export default function LoginPage() {
       if (res?.error) {
         toast.error("Invalid email or password. Please try again.");
       } else {
+        // Also fetch standalone JWT token for client-side API calls
+        try {
+          const loginApiRes = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: data.email, password: data.password }),
+          });
+          const loginData = await loginApiRes.json();
+          if (loginData.token) {
+            localStorage.setItem("civiclens_jwt", loginData.token);
+            if (loginData.user?.role === "ADMIN") {
+              toast.success("Welcome, Administrator!");
+              router.push("/admin");
+              router.refresh();
+              return;
+            }
+          }
+        } catch (e) {
+          console.warn("Could not retrieve standalone JWT token:", e);
+        }
+
         toast.success("Signed in successfully!");
-        router.push("/dashboard");
+        const targetRoute = data.email.toLowerCase().includes("admin") ? "/admin" : "/dashboard";
+        router.push(targetRoute);
         router.refresh();
       }
     } catch (err: any) {

@@ -24,7 +24,24 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    // 2. Check NextAuth JWT session from cookies
+    // 2. Check civiclens_jwt cookie
+    const cookieToken = req.cookies.get("civiclens_jwt")?.value;
+    if (cookieToken) {
+      const verified = await verifyJwt(cookieToken);
+      if (verified) {
+        return NextResponse.json({
+          valid: true,
+          user: {
+            id: verified.id,
+            name: verified.name,
+            email: verified.email,
+            role: verified.role,
+          },
+        });
+      }
+    }
+
+    // 3. Check NextAuth JWT session from cookies
     const session = await getServerAuthSession();
     if (session?.user) {
       return NextResponse.json({

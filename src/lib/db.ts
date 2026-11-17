@@ -41,12 +41,56 @@ export async function query<T = any>(
     return [];
   }
   try {
-    const res = await (sql as any).query(sqlQuery, params);
+    const res = await (sql as any)(sqlQuery, params);
     return (res.rows || res) as T[];
   } catch (error) {
     console.error("Database query error:", error);
     throw error;
   }
+}
+
+let initPromise: Promise<boolean> | null = null;
+
+/**
+ * Initializes NeonDB database tables, indexes, and initial users automatically on first access.
+ */
+export async function ensureDbInitialized(): Promise<boolean> {
+  const sql = getDb();
+  if (!sql) return false;
+
+  if (!initPromise) {
+    initPromise = (async () => {
+      try {
+        const tablesReady = await ensureTablesExist();
+        if (!tablesReady) return false;
+
+        // Auto-seed initial admin and demo user if table is empty
+        const userCountRes: any = await sql`SELECT count(*)::int as count FROM users;`;
+        const count = userCountRes[0]?.count || 0;
+
+        if (count === 0) {
+          const bcrypt = (await import("bcryptjs")).default;
+          const adminPasswordHash = await bcrypt.hash("Admin@CivicLens2026!", 10);
+          const citizenPasswordHash = await bcrypt.hash("Citizen@123!", 10);
+
+          await sql`
+            INSERT INTO users (id, name, email, password_hash, role)
+            VALUES 
+              ('usr_admin_01', 'City Infrastructure Commissioner', 'admin@civiclens.gov', ${adminPasswordHash}, 'ADMIN'),
+              ('usr_citizen_01', 'Aarav Sharma', 'aarav.sharma@example.com', ${citizenPasswordHash}, 'CITIZEN')
+            ON CONFLICT (email) DO NOTHING;
+          `;
+          console.log("✅ NeonDB: Auto-initialized default admin & citizen credentials");
+        }
+        return true;
+      } catch (err) {
+        console.warn("NeonDB auto-init notice:", err);
+        return false;
+      }
+    })();
+  }
+
+  return initPromise;
 }
 
 /**
