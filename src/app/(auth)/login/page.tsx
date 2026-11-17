@@ -30,6 +30,26 @@ export default function LoginPage() {
   const onSubmit = async (data: LoginInput) => {
     setLoading(true);
     try {
+      // 1. Authenticate via standalone JWT API
+      const loginApiRes = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: data.email, password: data.password }),
+      });
+      const loginData = await loginApiRes.json();
+
+      if (!loginApiRes.ok || !loginData.success) {
+        toast.error(loginData.error || "Invalid email or password. Please try again.");
+        setLoading(false);
+        return;
+      }
+
+      // Store JWT token in localStorage for client-side API requests
+      if (loginData.token) {
+        localStorage.setItem("civiclens_jwt", loginData.token);
+      }
+
+      // 2. Establish NextAuth cookie session
       const res = await signIn("credentials", {
         email: data.email,
         password: data.password,
@@ -37,34 +57,20 @@ export default function LoginPage() {
       });
 
       if (res?.error) {
-        toast.error("Invalid email or password. Please try again.");
-      } else {
-        // Also fetch standalone JWT token for client-side API calls
-        try {
-          const loginApiRes = await fetch("/api/auth/login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: data.email, password: data.password }),
-          });
-          const loginData = await loginApiRes.json();
-          if (loginData.token) {
-            localStorage.setItem("civiclens_jwt", loginData.token);
-            if (loginData.user?.role === "ADMIN") {
-              toast.success("Welcome, Administrator!");
-              router.push("/admin");
-              router.refresh();
-              return;
-            }
-          }
-        } catch (e) {
-          console.warn("Could not retrieve standalone JWT token:", e);
-        }
-
-        toast.success("Signed in successfully!");
-        const targetRoute = data.email.toLowerCase().includes("admin") ? "/admin" : "/dashboard";
-        router.push(targetRoute);
-        router.refresh();
+        toast.error("Session authentication error. Please try again.");
+        setLoading(false);
+        return;
       }
+
+      toast.success(
+        loginData.user?.role === "ADMIN"
+          ? "Welcome, Administrator!"
+          : `Signed in as ${loginData.user?.name || "Citizen"}!`
+      );
+
+      const targetRoute = loginData.user?.role === "ADMIN" ? "/admin" : "/dashboard";
+      router.push(targetRoute);
+      router.refresh();
     } catch (err: any) {
       toast.error(err.message || "Failed to sign in");
     } finally {

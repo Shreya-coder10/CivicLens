@@ -1,8 +1,7 @@
 "use server";
 
-import bcrypt from "bcryptjs";
-import { getDb } from "@/lib/db";
 import { registerSchema } from "@/lib/validations/auth.schema";
+import { registerNewUser } from "@/lib/user-store";
 
 export async function registerUser(formData: {
   name: string;
@@ -19,58 +18,29 @@ export async function registerUser(formData: {
     }
 
     const { name, email, password } = validated.data;
-    const normalizedEmail = email.toLowerCase().trim();
-    const sql = getDb();
+    const res = await registerNewUser(name, email, password);
 
-    if (!sql) {
-      // In offline demo mode without active DB
-      return {
-        success: true,
-        user: {
-          id: `usr_${Date.now()}`,
-          name: name.trim(),
-          email: normalizedEmail,
-          role: "CITIZEN",
-        },
-      };
-    }
-
-    // Check duplicate
-    const existing = await sql`
-      SELECT id FROM users WHERE LOWER(email) = ${normalizedEmail} LIMIT 1;
-    `;
-
-    if (existing && existing.length > 0) {
+    if (!res.success || !res.user) {
       return {
         success: false,
-        error: "An account with this email address already exists.",
+        error: res.error || "Failed to create account.",
       };
     }
-
-    // Hash password securely with bcrypt
-    const passwordHash = await bcrypt.hash(password, 10);
-    const userId = `usr_${Math.random().toString(36).substring(2, 10)}`;
-
-    // Save user with CITIZEN role
-    await sql`
-      INSERT INTO users (id, name, email, password_hash, role)
-      VALUES (${userId}, ${name.trim()}, ${normalizedEmail}, ${passwordHash}, 'CITIZEN');
-    `;
 
     return {
       success: true,
       user: {
-        id: userId,
-        name: name.trim(),
-        email: normalizedEmail,
-        role: "CITIZEN",
+        id: res.user.id,
+        name: res.user.name,
+        email: res.user.email,
+        role: res.user.role,
       },
     };
   } catch (error: any) {
     console.error("Registration error:", error);
     return {
       success: false,
-      error: "An unexpected error occurred during registration. Please check your database connection.",
+      error: error?.message || "An unexpected error occurred during registration.",
     };
   }
 }

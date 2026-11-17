@@ -1,8 +1,10 @@
 import { SignJWT, jwtVerify } from "jose";
 import { UserRole } from "@/types";
 
-const JWT_SECRET = process.env.NEXTAUTH_SECRET || "civiclens-super-secure-production-secret-12345";
-const secretKey = new TextEncoder().encode(JWT_SECRET);
+function getSecretKey() {
+  const secret = process.env.NEXTAUTH_SECRET || "civiclens-super-secure-production-secret-9876543210";
+  return new TextEncoder().encode(secret);
+}
 
 export interface TokenPayload {
   id: string;
@@ -29,7 +31,7 @@ export async function signJwt(
     .setIssuedAt()
     .setExpirationTime(expiresIn)
     .setSubject(payload.id)
-    .sign(secretKey);
+    .sign(getSecretKey());
 
   return jwt;
 }
@@ -39,7 +41,7 @@ export async function signJwt(
  */
 export async function verifyJwt(token: string): Promise<TokenPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, secretKey);
+    const { payload } = await jwtVerify(token, getSecretKey());
     return {
       id: (payload.id as string) || (payload.sub as string),
       name: payload.name as string,

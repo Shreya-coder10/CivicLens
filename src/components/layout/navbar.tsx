@@ -26,6 +26,13 @@ export function Navbar() {
 
   const isAdmin = (session?.user as any)?.role === "ADMIN";
 
+  const handleSignOut = () => {
+    try {
+      localStorage.removeItem("civiclens_jwt");
+    } catch {}
+    signOut({ callbackUrl: "/" });
+  };
+
   const navLinks = [
     { href: "/issues", label: "Public Issues", icon: FileText },
     { href: "/map", label: "Community Map", icon: MapPin },
@@ -118,7 +125,7 @@ export function Navbar() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={() => signOut({ callbackUrl: "/" })}
+                  onClick={handleSignOut}
                   title="Sign Out"
                   className="text-slate-500 hover:text-rose-600"
                 >
@@ -196,7 +203,7 @@ export function Navbar() {
                   <span>Submit New Complaint</span>
                 </Link>
                 <button
-                  onClick={() => signOut({ callbackUrl: "/" })}
+                  onClick={handleSignOut}
                   className="flex w-full items-center space-x-2 rounded-md px-3 py-2 text-base font-medium text-rose-600 hover:bg-rose-50"
                 >
                   <LogOut className="h-5 w-5" />

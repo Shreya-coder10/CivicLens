@@ -33,7 +33,23 @@ export default function RegisterPage() {
       const res = await registerUser(data);
       if (res.success) {
         toast.success("Account created successfully! Logging you in...");
-        // Auto sign in
+
+        // Also fetch standalone JWT token for client-side API calls
+        try {
+          const loginApiRes = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: data.email, password: data.password }),
+          });
+          const loginData = await loginApiRes.json();
+          if (loginData.token) {
+            localStorage.setItem("civiclens_jwt", loginData.token);
+          }
+        } catch (e) {
+          console.warn("Could not retrieve standalone JWT token:", e);
+        }
+
+        // Auto sign in with credentials
         const signInRes = await signIn("credentials", {
           email: data.email,
           password: data.password,
@@ -44,6 +60,7 @@ export default function RegisterPage() {
           router.push("/dashboard");
           router.refresh();
         } else {
+          toast.info("Account created. Please sign in with your credentials.");
           router.push("/login");
         }
       } else {

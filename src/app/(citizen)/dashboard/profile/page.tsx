@@ -1,5 +1,6 @@
 import { getServerAuthSession } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import { findUserByEmail } from "@/lib/user-store";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { User, Mail, ShieldCheck, Calendar, FileText } from "lucide-react";
@@ -19,6 +20,16 @@ export default async function ProfilePage() {
     createdAt: new Date().toISOString(),
     complaintsCount: 0,
   };
+
+  if (session?.user?.email) {
+    const stored = await findUserByEmail(session.user.email);
+    if (stored) {
+      user.name = stored.name;
+      user.role = stored.role;
+      if (stored.created_at) user.createdAt = stored.created_at;
+      if (typeof stored.complaintsCount === "number") user.complaintsCount = stored.complaintsCount;
+    }
+  }
 
   if (sql && userId) {
     try {
