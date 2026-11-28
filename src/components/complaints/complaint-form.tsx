@@ -269,14 +269,14 @@ export function ComplaintForm() {
         </CardContent>
       </Card>
 
-      {/* 4. Photographic Evidence (Amazon S3) */}
+      {/* 4. Photographic Evidence (NeonDB Storage) */}
       <Card className="shadow-sm border-slate-200">
         <CardHeader>
           <CardTitle className="text-lg text-slate-900">
             Photographic Evidence
           </CardTitle>
           <CardDescription>
-            Photographs are directly uploaded to secure Amazon S3 storage with presigned authorizations.
+            Photographs are validated and persisted securely in NeonDB PostgreSQL.
           </CardDescription>
         </CardHeader>
         <CardContent>

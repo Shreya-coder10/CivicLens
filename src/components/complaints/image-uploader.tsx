@@ -55,58 +55,24 @@ export function ImageUploader({
       }
 
       try {
-        // Step 1: Request S3 Presigned URL from Next.js server endpoint
-        const res = await fetch("/api/uploads/presigned", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            filename: file.name,
-            contentType: file.type,
-            fileSize: file.size,
-          }),
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(new Error("Failed to read image file"));
+          reader.readAsDataURL(file);
         });
 
-        const data = await res.json();
-
-        if (res.ok && data.uploadUrl) {
-          // Step 2: Upload directly from browser to Amazon S3 using the authorized presigned URL
-          const s3Res = await fetch(data.uploadUrl, {
-            method: "PUT",
-            headers: {
-              "Content-Type": file.type,
-            },
-            body: file,
-          });
-
-          if (!s3Res.ok) {
-            throw new Error(`S3 direct upload failed with status ${s3Res.status}`);
-          }
-
-          newUploads.push({
-            s3Key: data.s3Key,
-            url: data.publicUrl,
-            originalFilename: file.name,
-            mimeType: file.type,
-            fileSize: file.size,
-          });
-          toast.success(`Uploaded "${file.name}" to Amazon S3`);
-        } else {
-          // If S3 is not yet configured with real AWS credentials in local development,
-          // create a local ObjectURL preview so local demo workflows remain smooth.
-          console.warn("S3 not configured or presigned URL unavailable:", data.error);
-          const localPreviewUrl = URL.createObjectURL(file);
-          newUploads.push({
-            s3Key: `local-demo/${Date.now()}-${file.name}`,
-            url: localPreviewUrl,
-            originalFilename: file.name,
-            mimeType: file.type,
-            fileSize: file.size,
-          });
-          toast.info(`Local preview attached for "${file.name}" (S3 offline mode)`);
-        }
+        newUploads.push({
+          s3Key: `neondb/${Date.now()}-${file.name}`,
+          url: dataUrl,
+          originalFilename: file.name,
+          mimeType: file.type,
+          fileSize: file.size,
+        });
+        toast.success(`Attached "${file.name}" for NeonDB storage`);
       } catch (err: any) {
         console.error("Upload error for file:", file.name, err);
-        toast.error(`Failed to upload ${file.name}: ${err.message}`);
+        toast.error(`Failed to attach ${file.name}: ${err.message}`);
       }
     }
 
@@ -146,7 +112,7 @@ export function ImageUploader({
           <div className="space-y-0.5">
             <p className="text-sm font-semibold text-slate-800">
               {uploading
-                ? "Authorizing & uploading to Amazon S3..."
+                ? "Processing & attaching photographic evidence..."
                 : "Click or drag photos to attach"}
             </p>
             <p className="text-xs text-slate-500">
