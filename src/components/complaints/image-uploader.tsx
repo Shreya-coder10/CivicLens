@@ -55,21 +55,59 @@ export function ImageUploader({
       }
 
       try {
-        const dataUrl = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result));
-          reader.onerror = () => reject(new Error("Failed to read image file"));
-          reader.readAsDataURL(file);
+        // Step 1: Check if AWS S3 presigned upload is configured
+        const res = await fetch("/api/uploads/presigned", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            filename: file.name,
+            contentType: file.type,
+            fileSize: file.size,
+          }),
         });
 
-        newUploads.push({
-          s3Key: `neondb/${Date.now()}-${file.name}`,
-          url: dataUrl,
-          originalFilename: file.name,
-          mimeType: file.type,
-          fileSize: file.size,
-        });
-        toast.success(`Attached "${file.name}" for NeonDB storage`);
+        const data = await res.json();
+
+        if (res.ok && data.uploadUrl) {
+          // Step 2a: Upload directly from browser to Amazon S3 using presigned URL
+          const s3Res = await fetch(data.uploadUrl, {
+            method: "PUT",
+            headers: {
+              "Content-Type": file.type,
+            },
+            body: file,
+          });
+
+          if (!s3Res.ok) {
+            throw new Error(`S3 direct upload failed with status ${s3Res.status}`);
+          }
+
+          newUploads.push({
+            s3Key: data.s3Key,
+            url: data.publicUrl,
+            originalFilename: file.name,
+            mimeType: file.type,
+            fileSize: file.size,
+          });
+          toast.success(`Uploaded "${file.name}" to Amazon S3`);
+        } else {
+          // Step 2b: Fallback to NeonDB object/database storage via Base64 Data URL
+          const dataUrl = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result));
+            reader.onerror = () => reject(new Error("Failed to read image file"));
+            reader.readAsDataURL(file);
+          });
+
+          newUploads.push({
+            s3Key: `neondb/${Date.now()}-${file.name}`,
+            url: dataUrl,
+            originalFilename: file.name,
+            mimeType: file.type,
+            fileSize: file.size,
+          });
+          toast.success(`Attached "${file.name}" for NeonDB storage`);
+        }
       } catch (err: any) {
         console.error("Upload error for file:", file.name, err);
         toast.error(`Failed to attach ${file.name}: ${err.message}`);

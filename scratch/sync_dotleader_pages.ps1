@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Stop"
 
-$workDoc = "C:\Users\shrey\CivicLens\scratch\converted_toc_lof_lot.docx"
+$workDoc = "C:\Users\shrey\CivicLens\scratch\report_styled_tables.docx"
 
 $word = New-Object -ComObject Word.Application
 $word.Visible = $false

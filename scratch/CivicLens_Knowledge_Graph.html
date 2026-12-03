@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>CivicLens — Codebase Knowledge Graph & Architectural Tour</title>
+<style>
+  @page { size: A4; margin: 14mm 14mm 16mm 14mm; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #0f172a;
+    line-height: 1.5;
+    font-size: 10.5pt;
+    margin: 0;
+    padding: 0;
+  }
+  h1 {
+    font-size: 20pt;
+    color: #0f172a;
+    border-bottom: 3px solid #0f766e;
+    padding-bottom: 6px;
+    margin-top: 0;
+  }
+  h2 {
+    font-size: 14pt;
+    color: #0f766e;
+    margin-top: 20px;
+    margin-bottom: 8px;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 11.5pt;
+    color: #1e293b;
+    margin-top: 14px;
+    page-break-after: avoid;
+  }
+  blockquote {
+    background: #f0fdfa;
+    border-left: 4px solid #0f766e;
+    padding: 8px 12px;
+    margin: 10px 0 14px 0;
+    color: #134e4a;
+    font-size: 9.8pt;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 14px 0;
+    font-size: 9.5pt;
+    break-inside: avoid;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 6px 8px;
+    text-align: left;
+  }
+  th {
+    background: #f1f5f9;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  code {
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-family: Consolas, monospace;
+    font-size: 9pt;
+    color: #0f172a;
+  }
+  a { color: #0f766e; text-decoration: none; }
+  hr { border: none; border-top: 1px solid #e2e8f0; margin: 14px 0; }
+  .diagram-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    padding: 10px;
+    margin: 10px 0 16px 0;
+    text-align: center;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .diagram-card svg {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+  .sub-note {
+    margin-left: 18px;
+    color: #334155;
+    font-size: 9.8pt;
+  }
+  ol li, ul li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<h1>CivicLens — Codebase Knowledge Graph &amp; Architectural Tour</h1><blockquote>Modeled on the <strong><a href="https://github.com/Egonex-AI/Understand-Anything">Egonex-AI/Understand-Anything</a></strong> knowledge-graph methodology: decomposing the codebase into <strong>Architectural Layers</strong>, <strong>Module Branches</strong>, <strong>Call/Dependency Edges</strong>, <strong>Business Domain Flows</strong>, and a <strong>Guided Tour</strong>.</blockquote><hr/><h2>1. Project Knowledge Graph Metadata</h2><table><thead><tr><th>Property</th><th>Value</th></tr></thead><tbody><tr><td><strong>Project Name</strong></td><td><strong>CivicLens</strong> (AI-Powered Municipal Intelligence &amp; Civic Issue Resolution Platform)</td></tr><tr><td><strong>Framework &amp; Runtime</strong></td><td>Next.js 14 (App Router), React 18, TypeScript 5, Node.js</td></tr><tr><td><strong>Database &amp; Storage</strong></td><td>NeonDB Serverless PostgreSQL (<code>@neondatabase/serverless</code>) + Hybrid AWS S3 / NeonDB Image Storage</td></tr><tr><td><strong>AI &amp; Geospatial</strong></td><td>OpenRouter (<code>meta-llama/llama-3.3-70b-instruct</code>), AWS Bedrock fallback, OpenFreeMap + Leaflet + OSM Nominatim</td></tr><tr><td><strong>Authentication</strong></td><td>Dual NextAuth (<code>next-auth</code>) + Stateless HMAC-SHA256 JWT (<code>jose</code>) + <code>bcrypt</code></td></tr><tr><td><strong>Hosting</strong></td><td>AWS Amplify (CI/CD + CloudFront Edge CDN)</td></tr></tbody></table><h3>Architectural Layers (Understand-Anything Layer Map)</h3><ol><li><strong>Routing &amp; Middleware Layer</strong>: <code>src/middleware.ts</code>, <code>src/app/**/page.tsx</code>, <code>src/app/**/layout.tsx</code></li><li><strong>API &amp; Server Action Layer</strong>: <code>src/app/api/**</code>, <code>src/actions/**</code></li><li><strong>Domain Service Layer</strong>: <code>src/lib/services/**</code> (<code>ai.service.ts</code>, <code>complaint.service.ts</code>, <code>analytics.service.ts</code>)</li><li><strong>Core Infrastructure &amp; Auth Layer</strong>: <code>src/lib/db.ts</code>, <code>src/lib/auth.ts</code>, <code>src/lib/jwt.ts</code>, <code>src/lib/user-store.ts</code>, <code>src/lib/ai/openrouter.ts</code>, <code>src/lib/aws/s3.ts</code>, <code>src/lib/aws/bedrock.ts</code></li><li><strong>Validation &amp; Type Contracts Layer</strong>: <code>src/lib/validations/**</code>, <code>src/types/**</code></li><li><strong>Presentation &amp; Interactive UI Layer</strong>: <code>src/components/**</code> (Maps, AI Assistant, Complaints, Charts, Layout, UI primitives)</li></ol><hr/><h2>2. Graph 1 — Full Project Branch &amp; Module Tree</h2><p>Every file in <code>src/</code> organized by its structural branch:</p><div class="diagram-card"><pre class="mermaid">flowchart LR
+    ROOT[&quot;src/ (CivicLens Root)&quot;]
+
+    ROOT --&gt; MW[&quot;middleware.ts (RBAC Edge Guard)&quot;]
+    ROOT --&gt; APP[&quot;app/ (Next.js App Router)&quot;]
+    ROOT --&gt; ACT[&quot;actions/ (Server Actions)&quot;]
+    ROOT --&gt; CMP[&quot;components/ (React UI)&quot;]
+    ROOT --&gt; LIB[&quot;lib/ (Core &amp; Services)&quot;]
+    ROOT --&gt; TYP[&quot;types/ (TS Contracts)&quot;]
+    ROOT --&gt; SCR[&quot;scripts/ (DB Init &amp; Seed)&quot;]
+
+    APP --&gt; APUB[&quot;Public Routes: /, /issues, /issues/id, /map, /insights&quot;]
+    APP --&gt; AAUTH[&quot;Auth Group: /login, /register&quot;]
+    APP --&gt; ACIT[&quot;Citizen Group: /dashboard, /my-reports, /report, /profile&quot;]
+    APP --&gt; AADM[&quot;Admin Group: /admin, /complaints, /analytics, /users&quot;]
+    APP --&gt; AAPI[&quot;api/: auth/*, ai/enhance, ai/insights, uploads/presigned&quot;]
+
+    ACT --&gt; ACT1[&quot;auth.actions.ts&quot;]
+    ACT --&gt; ACT2[&quot;complaint.actions.ts&quot;]
+
+    CMP --&gt; C1[&quot;ai/: ai-complaint-assistant, bedrock-insights-card&quot;]
+    CMP --&gt; C2[&quot;complaints/: complaint-form, image-uploader, complaint-card, status-timeline, admin-status-control&quot;]
+    CMP --&gt; C3[&quot;maps/: civic-map, leaflet-map-inner, location-picker, location-picker-inner&quot;]
+    CMP --&gt; C4[&quot;charts/: category-pie, reporting-trend, severity-bar, status-bar&quot;]
+    CMP --&gt; C5[&quot;layout/ &amp; landing/ &amp; ui/&quot;]
+
+    LIB --&gt; L1[&quot;services/: ai.service, complaint.service, analytics.service&quot;]
+    LIB --&gt; L2[&quot;auth.ts, jwt.ts, user-store.ts, db.ts, utils.ts&quot;]
+    LIB --&gt; L3[&quot;ai/openrouter.ts, aws/s3.ts, aws/bedrock.ts&quot;]
+    LIB --&gt; L4[&quot;validations/: auth.schema.ts, complaint.schema.ts&quot;]</pre></div><hr/><h2>3. Graph 2 — End-to-End Dependency &amp; Call Graph</h2><p>How data and control flow across layers from browser interaction down to NeonDB and external APIs:</p><div class="diagram-card"><pre class="mermaid">flowchart TD
+    subgraph UI[&quot;Presentation Layer (src/components)&quot;]
+        LP[&quot;landing-page-content.tsx&quot;]
+        CF[&quot;complaint-form.tsx&quot;]
+        AIA[&quot;ai-complaint-assistant.tsx&quot;]
+        LOC[&quot;location-picker-inner.tsx&quot;]
+        IMG[&quot;image-uploader.tsx&quot;]
+        ADM[&quot;admin-status-control.tsx&quot;]
+        CHR[&quot;charts/* (Recharts)&quot;]
+    end
+
+    subgraph EDGE[&quot;Entry &amp; API / Action Layer&quot;]
+        MW[&quot;src/middleware.ts&quot;]
+        SACT[&quot;complaint.actions.ts&quot;]
+        AACT[&quot;auth.actions.ts&quot;]
+        APIAI[&quot;/api/ai/enhance &amp; /api/ai/insights&quot;]
+        APIS3[&quot;/api/uploads/presigned&quot;]
+        APIAUTH[&quot;/api/auth/* (NextAuth + JWT)&quot;]
+    end
+
+    subgraph SVC[&quot;Domain Services (src/lib/services)&quot;]
+        AIS[&quot;ai.service.ts&quot;]
+        CS[&quot;complaint.service.ts&quot;]
+        ANS[&quot;analytics.service.ts&quot;]
+    end
+
+    subgraph CORE[&quot;Infrastructure &amp; External Systems&quot;]
+        DB[&quot;db.ts -&gt; NeonDB PostgreSQL&quot;]
+        US[&quot;user-store.ts + jwt.ts&quot;]
+        OR[&quot;openrouter.ts (LLaMA-3.3-70B)&quot;]
+        S3[&quot;aws/s3.ts (Presigned PUT)&quot;]
+        OSM[&quot;OpenFreeMap + OSM Nominatim&quot;]
+    end
+
+    CF --&gt; SACT
+    AIA --&gt; APIAI
+    IMG --&gt; APIS3
+    IMG -.-&gt;|&quot;Fallback Base64 Data URL&quot;| CF
+    LOC --&gt; OSM
+    ADM --&gt; SACT
+    MW --&gt; APIAUTH
+
+    SACT --&gt; CS
+    AACT --&gt; US
+    APIAI --&gt; AIS
+    APIS3 --&gt; S3
+    APIAUTH --&gt; US
+
+    AIS --&gt; OR
+    CS --&gt; DB
+    ANS --&gt; DB
+    US --&gt; DB</pre></div><hr/><h2>4. Graph 3 — Dual Authentication &amp; RBAC Flow</h2><p>CivicLens uses a <strong>dual authentication architecture</strong> (<code>NextAuth</code> session cookies + stateless <code>HMAC-SHA256</code> JWTs via <code>jose</code>) backed by <code>user-store.ts</code> and <code>src/middleware.ts</code>:</p><div class="diagram-card"><pre class="mermaid">sequenceDiagram
+    actor U as Citizen / Admin
+    participant UI as login/page.tsx
+    participant API as /api/auth/login &amp; [...nextauth]
+    participant US as user-store.ts
+    participant DB as NeonDB (users)
+    participant MW as src/middleware.ts
+
+    U-&gt;&gt;UI: Submit email + password
+    UI-&gt;&gt;API: POST credentials
+    API-&gt;&gt;US: verifyUserCredentials(email, password)
+    US-&gt;&gt;DB: SELECT user by normalized email
+    DB--&gt;&gt;US: User row + bcrypt password_hash
+    US-&gt;&gt;US: bcrypt.compare() / seed fallback
+    US--&gt;&gt;API: Verified StoredUser (id, role)
+    API--&gt;&gt;UI: Set NextAuth cookie + HS256 JWT (localStorage)
+    U-&gt;&gt;MW: Navigate to /dashboard/* or /admin/*
+    MW-&gt;&gt;MW: Check NextAuth token &amp; role
+    alt role !== &quot;ADMIN&quot; on /admin/*
+        MW--&gt;&gt;U: Redirect to /dashboard
+    else Authorized
+        MW--&gt;&gt;U: Allow route render
+    end</pre></div><hr/><h2>5. Graph 4 — Citizen Complaint, AI Triage &amp; Hybrid Storage Flow</h2><p>This branch powers the core <code>/dashboard/report</code> workflow:</p><div class="diagram-card"><pre class="mermaid">flowchart TD
+    START[&quot;Citizen opens /dashboard/report&quot;] --&gt; DRAFT[&quot;Enters rough description&quot;]
+    DRAFT --&gt; AI_BTN[&quot;Clicks Enhance with AI&quot;]
+    AI_BTN --&gt; AI_API[&quot;POST /api/ai/enhance -&gt; AIService&quot;]
+    AI_API --&gt; LLM[&quot;OpenRouter LLaMA-3.3-70B&quot;]
+    LLM --&gt; ZOD_AI[&quot;Zod validates title, category, severity, summary&quot;]
+    ZOD_AI --&gt; FORM[&quot;Auto-fills ComplaintForm&quot;]
+
+    FORM --&gt; MAP[&quot;Drops pin on OpenFreeMap (6-decimal WGS-84)&quot;]
+    MAP --&gt; GEO[&quot;Nominatim Reverse Geocoding -&gt; street address&quot;]
+
+    FORM --&gt; PHOTO[&quot;Selects JPG/PNG/WebP in ImageUploader&quot;]
+    PHOTO --&gt; PRESIGN[&quot;POST /api/uploads/presigned&quot;]
+    PRESIGN --&gt;|&quot;S3 configured&quot;| S3_PUT[&quot;PUT directly to AWS S3 bucket&quot;]
+    PRESIGN --&gt;|&quot;S3 offline / unconfigured&quot;| NEON_B64[&quot;FileReader -&gt; Base64 Data URL&quot;]
+
+    S3_PUT --&gt; SUBMIT[&quot;submitComplaintAction(data)&quot;]
+    NEON_B64 --&gt; SUBMIT
+    GEO --&gt; SUBMIT
+
+    SUBMIT --&gt; AUTH[&quot;requireAuth() + complaintFormSchema.safeParse()&quot;]
+    AUTH --&gt; DEDUP[&quot;ComplaintService: Spatial Proximity Dedup SQL&quot;]
+    DEDUP --&gt; INSERT[&quot;Atomic INSERT into complaints, complaint_images, complaint_history&quot;]
+    INSERT --&gt; REVAL[&quot;revalidatePath(/dashboard, /issues, /map, /admin/complaints)&quot;]</pre></div><hr/><h2>6. Graph 5 — Relational Data Model (NeonDB 3NF)</h2><div class="diagram-card"><pre class="mermaid">erDiagram
+    USERS ||--o{ COMPLAINTS : files
+    COMPLAINTS ||--o{ COMPLAINT_IMAGES : has
+    COMPLAINTS ||--o{ COMPLAINT_HISTORY : logs
+    COMPLAINTS ||--o{ ADMIN_REMARKS : receives
+
+    USERS {
+        uuid id PK
+        string email UK
+        string password_hash
+        string full_name
+        string role
+        timestamp created_at
+    }
+    COMPLAINTS {
+        uuid id PK
+        string reference_id UK
+        uuid user_id FK
+        string title
+        text description
+        string category
+        string severity
+        string status
+        decimal latitude
+        decimal longitude
+        timestamp sla_due_at
+    }
+    COMPLAINT_IMAGES {
+        uuid id PK
+        uuid complaint_id FK
+        string s3_key
+        text url
+        string mime_type
+        int file_size
+    }
+    COMPLAINT_HISTORY {
+        uuid id PK
+        uuid complaint_id FK
+        string previous_status
+        string new_status
+        uuid changed_by FK
+        timestamp changed_at
+    }
+    ADMIN_REMARKS {
+        uuid id PK
+        uuid complaint_id FK
+        uuid admin_id FK
+        text remark_text
+        boolean is_internal
+    }</pre></div><hr/><h2>7. Guided Architectural Onboarding Tour (Step-by-Step)</h2><p>Follow this ordered path to understand any part of CivicLens from top to bottom:</p><ol><li><strong>Step 1 — Security Gate (<a href="file:///C:/Users/shrey/CivicLens/src/middleware.ts">src/middleware.ts</a>)</strong>:</li><div class="sub-note">&bull; Protects <code>/dashboard/:path*</code> and <code>/admin/:path*</code> using <code>withAuth</code>. Any non-<code>ADMIN</code> user attempting <code>/admin/*</code> is automatically redirected to <code>/dashboard</code>.</div><li><strong>Step 2 — Identity &amp; Dual Auth (<a href="file:///C:/Users/shrey/CivicLens/src/lib/auth.ts">src/lib/auth.ts</a>, <a href="file:///C:/Users/shrey/CivicLens/src/lib/jwt.ts">src/lib/jwt.ts</a>, <a href="file:///C:/Users/shrey/CivicLens/src/lib/user-store.ts">src/lib/user-store.ts</a>)</strong>:</li><div class="sub-note">&bull; <code>user-store.ts</code> unifies NeonDB <code>users</code> lookup with <code>bcrypt</code> verification and demo/seed fallback, issuing both NextAuth cookies and <code>jose</code> HS256 JWTs.</div><li><strong>Step 3 — AI Structuring Branch (<a href="file:///C:/Users/shrey/CivicLens/src/lib/services/ai.service.ts">src/lib/services/ai.service.ts</a>, <a href="file:///C:/Users/shrey/CivicLens/src/lib/ai/openrouter.ts">src/lib/ai/openrouter.ts</a>)</strong>:</li><div class="sub-note">&bull; <code>AIService.enhanceComplaintDescription()</code> sends informal citizen text to OpenRouter (<code>meta-llama/llama-3.3-70b-instruct</code>) and validates the returned JSON with Zod (<code>title</code>, <code>description</code>, <code>suggestedCategory</code>, <code>suggestedSeverity</code>, <code>shortSummary</code>).</div><li><strong>Step 4 — Geospatial &amp; Hybrid Storage Branch (<a href="file:///C:/Users/shrey/CivicLens/src/components/maps/location-picker-inner.tsx">src/components/maps/location-picker-inner.tsx</a>, <a href="file:///C:/Users/shrey/CivicLens/src/components/complaints/image-uploader.tsx">src/components/complaints/image-uploader.tsx</a>, <a href="file:///C:/Users/shrey/CivicLens/src/lib/aws/s3.ts">src/lib/aws/s3.ts</a>)</strong>:</li><div class="sub-note">&bull; Captures 6-decimal WGS-84 coordinates via OpenFreeMap/Leaflet + OSM Nominatim reverse geocoding, and uploads photos either via AWS S3 presigned URLs (<code>/api/uploads/presigned</code>) or NeonDB Base64 Data URLs.</div><li><strong>Step 5 — Transactional Persistence &amp; SLA State Machine (<a href="file:///C:/Users/shrey/CivicLens/src/actions/complaint.actions.ts">src/actions/complaint.actions.ts</a>, <a href="file:///C:/Users/shrey/CivicLens/src/lib/services/complaint.service.ts">src/lib/services/complaint.service.ts</a>, <a href="file:///C:/Users/shrey/CivicLens/src/lib/db.ts">src/lib/db.ts</a>)</strong>:</li><div class="sub-note">&bull; Validates payloads with <code>complaintFormSchema</code>, checks spatial duplicates, generates a <code>CL-</code> reference ID, writes to <code>complaints</code>, <code>complaint_images</code>, and <code>complaint_history</code> in NeonDB, and revalidates Next.js cache paths.</div><li><strong>Step 6 — Executive Admin &amp; Analytics Branch (<a href="file:///C:/Users/shrey/CivicLens/src/app/admin/page.tsx">src/app/admin/page.tsx</a>, <a href="file:///C:/Users/shrey/CivicLens/src/lib/services/analytics.service.ts">src/lib/services/analytics.service.ts</a>, <code>src/components/charts/*</code>)</strong>:</li><div class="sub-note">&bull; Aggregates NeonDB SQL metrics for category distribution, severity breakdown, SLA status, and reporting trends rendered with Recharts.</div></ol>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+</body>
+</html>
